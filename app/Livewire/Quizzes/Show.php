@@ -10,12 +10,19 @@ use Livewire\Attributes\Layout;
 #[Layout('layouts.app')]
 class Show extends Component
 {
+    /**
+     * Минимальная пауза между попытками прохождения теста, чтобы нельзя
+     * было бесконечно пересдавать тест подряд, подбирая правильные ответы.
+     */
+    private const RETRY_COOLDOWN_SECONDS = 120;
+
     public Quiz $quiz;
     public $questions;
     public array $userAnswers = [];
     public int $currentQuestionIndex = 0;
     public bool $quizInProgress = false;
     public ?array $quizResult = null;
+    public ?int $cooldownSecondsRemaining = null;
 
     public function mount(Quiz $quiz)
     {
@@ -35,8 +42,44 @@ class Show extends Component
         }
     }
 
+    private function cooldownSecondsLeft(): int
+    {
+        $latestAttempt = UserQuizAttempt::where('user_id', auth()->id())
+            ->where('quiz_id', $this->quiz->id)
+            ->latest()
+            ->first();
+
+        if (! $latestAttempt) {
+            return 0;
+        }
+
+        $elapsed = $latestAttempt->created_at->diffInSeconds(now());
+
+        return max(0, self::RETRY_COOLDOWN_SECONDS - $elapsed);
+    }
+
     public function startQuiz()
     {
+        $remaining = $this->cooldownSecondsLeft();
+
+        if ($remaining > 0) {
+            $this->cooldownSecondsRemaining = $remaining;
+            return;
+        }
+
+        $this->cooldownSecondsRemaining = null;
+
+        // Перемешиваем вопросы и варианты ответов при каждой попытке,
+        // чтобы тест нельзя было пройти простым заучиванием порядка через пересдачи.
+        $this->questions = $this->quiz->questions
+            ->shuffle()
+            ->values()
+            ->map(function ($question) {
+                $question->setRelation('answers', $question->answers->shuffle()->values());
+
+                return $question;
+            });
+
         $this->quizInProgress = true;
         $this->currentQuestionIndex = 0;
         $this->userAnswers = [];
@@ -81,12 +124,6 @@ class Show extends Component
 
         foreach ($this->questions as $question) {
             $userAnswerId = $this->userAnswers[$question->id] ?? null;
-            
-            \Illuminate\Support\Facades\Log::info('Checking answer', [
-                'question_id' => $question->id,
-                'user_answer_id' => $userAnswerId,
-                'userAnswers_array' => $this->userAnswers
-            ]);
 
             if ($userAnswerId) {
                 // Query the database directly to avoid any collection hydration or strict type issues

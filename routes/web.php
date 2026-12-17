@@ -5,15 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Livewire\Home;
 
 Route::get('/', Home::class)->name('home');
-Route::get('/debug-session', function () {
-    return [
-        'session_id' => session()->getId(),
-        'csrf_token' => csrf_token(),
-        'cookie_domain' => config('session.domain'),
-        'cookie_path' => config('session.path'),
-        'cookie_secure' => config('session.secure'),
-    ];
-});
+
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::get('dashboard', \App\Livewire\Dashboard::class)->name('dashboard');
 
