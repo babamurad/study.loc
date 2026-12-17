@@ -20,8 +20,10 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
+    // Новых (не-учительских) регистрантов отправляет на главную, а не на
+    // /dashboard (см. App\Http\Responses\RegisterResponse).
     $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('home', absolute: false));
 
     $this->assertAuthenticated();
 });

@@ -17,9 +17,11 @@ test('users can authenticate using the login screen', function () {
         'password' => 'password',
     ]);
 
+    // Студентов после входа отправляет на каталог курсов, а не на /dashboard
+    // (см. App\Http\Responses\LoginResponse) — учителей отдельно на teacher.dashboard.
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('courses.index', absolute: false));
 
     $this->assertAuthenticated();
 });
