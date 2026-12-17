@@ -49,6 +49,12 @@
                         </p>
                     @endif
 
+                    @if (isset($quizResult['attemptScore']) && $quizResult['attemptScore'] !== $quizResult['score'])
+                        <p class="text-sm text-zinc-500 dark:text-zinc-500 -mt-6 mb-6">
+                            Результат этой попытки: {{ $quizResult['attemptScore'] }}%. Показан лучший результат по всем попыткам.
+                        </p>
+                    @endif
+
                     @if ($cooldownSecondsRemaining)
                         <p class="text-sm font-semibold text-amber-600 dark:text-amber-400 mb-4">
                             Повторная попытка будет доступна через {{ $cooldownSecondsRemaining }} сек.

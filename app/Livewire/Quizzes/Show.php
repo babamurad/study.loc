@@ -29,20 +29,32 @@ class Show extends Component
         $this->quiz = $quiz->load('questions.answers');
         $this->questions = $this->quiz->questions;
 
-        $latestAttempt = UserQuizAttempt::where('user_id', auth()->id())
-            ->where('quiz_id', $this->quiz->id)
-            ->latest()
-            ->first();
+        $bestAttempt = $this->bestAttempt();
 
-        if ($latestAttempt) {
+        if ($bestAttempt) {
             $this->quizResult = [
-                'score' => $latestAttempt->score,
-                'passed' => $latestAttempt->passed,
+                'score' => $bestAttempt->score,
+                'passed' => $bestAttempt->passed,
             ];
         }
 
         $remaining = $this->cooldownSecondsLeft();
         $this->cooldownSecondsRemaining = $remaining > 0 ? $remaining : null;
+    }
+
+    /**
+     * Лучшая попытка ученика: сначала по факту сдачи, затем по баллу.
+     * Баннер результата должен отражать лучшее достижение, а не последнюю
+     * попытку, иначе удачная пересдача "для интереса" с худшим результатом
+     * выглядела бы как провал уже пройденного теста.
+     */
+    private function bestAttempt(): ?UserQuizAttempt
+    {
+        return UserQuizAttempt::where('user_id', auth()->id())
+            ->where('quiz_id', $this->quiz->id)
+            ->orderByDesc('passed')
+            ->orderByDesc('score')
+            ->first();
     }
 
     private function cooldownSecondsLeft(): int
@@ -150,9 +162,12 @@ class Show extends Component
             'passed' => $passed,
         ]);
 
+        $bestAttempt = $this->bestAttempt();
+
         $this->quizResult = [
-            'score' => $score,
-            'passed' => $passed,
+            'score' => $bestAttempt->score,
+            'passed' => $bestAttempt->passed,
+            'attemptScore' => $score,
         ];
         $this->quizInProgress = false;
     }
