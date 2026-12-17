@@ -55,7 +55,7 @@
                         </p>
                     @endif
                     <div class="flex flex-col sm:flex-row justify-center gap-4">
-                        <button wire:click="retakeQuiz" @if($cooldownSecondsRemaining) disabled @endif class="px-8 py-4 rounded-xl font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+                        <button wire:click="retakeQuiz" class="px-8 py-4 rounded-xl font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all hover:-translate-y-1 {{ $cooldownSecondsRemaining ? 'opacity-50' : '' }}">
                             Пройти еще раз
                         </button>
                         <a href="{{ route('quizzes.index') }}" class="px-8 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition-all hover:-translate-y-1 text-center">
@@ -207,7 +207,7 @@
                             Повторная попытка будет доступна через {{ $cooldownSecondsRemaining }} сек.
                         </p>
                     @endif
-                    <button wire:click="startQuiz" @if($cooldownSecondsRemaining) disabled @endif class="group relative inline-flex items-center justify-center px-10 py-5 font-bold text-white transition-all duration-300 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-2xl hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/40 bg-[length:200%_auto] hover:bg-[right_center] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                    <button wire:click="startQuiz" class="group relative inline-flex items-center justify-center px-10 py-5 font-bold text-white transition-all duration-300 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-2xl hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/40 bg-[length:200%_auto] hover:bg-[right_center] {{ $cooldownSecondsRemaining ? 'opacity-50' : '' }}">
                         <span class="text-xl">Начать тестирование</span>
                         <flux:icon name="arrow-right" class="w-6 h-6 ml-3 transition-transform group-hover:translate-x-1" />
                     </button>

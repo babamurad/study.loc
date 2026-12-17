@@ -40,6 +40,9 @@ class Show extends Component
                 'passed' => $latestAttempt->passed,
             ];
         }
+
+        $remaining = $this->cooldownSecondsLeft();
+        $this->cooldownSecondsRemaining = $remaining > 0 ? $remaining : null;
     }
 
     private function cooldownSecondsLeft(): int
