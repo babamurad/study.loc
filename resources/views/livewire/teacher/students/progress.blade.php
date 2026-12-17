@@ -12,6 +12,24 @@
         </flux:button>
     </div>
 
+    @if (! empty($quizBurstSummary))
+        <div class="mt-8 flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-5 py-4">
+            <flux:icon name="exclamation-triangle" class="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div>
+                <div class="font-semibold text-amber-800 dark:text-amber-300">Подозрительно быстрые пересдачи</div>
+                <ul class="mt-1 text-sm text-amber-700 dark:text-amber-400 list-disc list-inside space-y-0.5">
+                    @foreach ($quizBurstSummary as $burst)
+                        <li>
+                            «{{ $burst['title'] }}»: {{ $burst['totalAttempts'] }} попыт{{ $burst['totalAttempts'] === 1 ? 'ка' : 'ок' }} всего,
+                            из них {{ $burst['fastRetries'] }} с интервалом менее {{ (int) (120 / 60) }} мин от предыдущей —
+                            похоже на подбор ответов методом пересдачи, а не на осмысленное повторное прохождение.
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     <div class="mt-8 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-2">
@@ -38,6 +56,7 @@
                     <thead class="bg-zinc-50/50 dark:bg-zinc-800/50 border-b border-zinc-200 dark:border-zinc-700">
                         <tr>
                             <th class="px-6 py-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Тест / Курс</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200 text-center">Попытка</th>
                             <th class="px-6 py-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200 text-center">Оценка</th>
                             <th class="px-6 py-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200 text-center">Статус</th>
                             <th class="px-6 py-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200 text-right">Дата</th>
@@ -47,14 +66,21 @@
                         @forelse ($quizAttempts as $attempt)
                             @php
                                 $isPassed = $attempt->passed;
-                                $bgClass = $isPassed 
-                                    ? 'bg-emerald-50/50 dark:bg-emerald-900/10 hover:bg-emerald-100 dark:hover:bg-emerald-900/30' 
+                                $bgClass = $isPassed
+                                    ? 'bg-emerald-50/50 dark:bg-emerald-900/10 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
                                     : 'bg-red-50/30 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/30';
+                                $stat = $attemptStats[$attempt->id] ?? null;
+                                $isFastRetry = $stat && $stat['gapSeconds'] !== null && $stat['gapSeconds'] < 120;
                             @endphp
                             <tr class="transition-colors {{ $bgClass }}">
                                 <td class="px-6 py-4">
                                     <div class="text-zinc-900 dark:text-white font-medium">{{ $attempt->quiz?->title ?? 'Удаленный тест' }}</div>
                                     <flux:text variant="subtle" size="sm" class="dark:text-zinc-400">{{ $attempt->quiz?->course?->title ?? 'Без курса' }}</flux:text>
+                                </td>
+                                <td class="px-6 py-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
+                                    @if ($stat)
+                                        #{{ $stat['ordinal'] }}/{{ $stat['total'] }}
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     {{ $attempt->score }}
@@ -68,11 +94,16 @@
                                 </td>
                                 <td class="px-6 py-4 text-right text-sm text-zinc-500 dark:text-zinc-400">
                                     {{ $attempt->created_at->format('d.m.Y H:i') }}
+                                    @if ($isFastRetry)
+                                        <flux:badge color="amber" size="sm" class="ml-1" title="Через {{ $stat['gapSeconds'] }} сек после предыдущей попытки">
+                                            +{{ $stat['gapSeconds'] }}с
+                                        </flux:badge>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-12 text-center text-zinc-500">
+                                <td colspan="5" class="px-6 py-12 text-center text-zinc-500">
                                     Ученик еще не проходил квизы
                                 </td>
                             </tr>
