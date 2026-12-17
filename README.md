@@ -16,6 +16,25 @@ This is a Learning Management System built with Laravel 12 and Livewire 3.
 
 6.  Start the development server: `php artisan serve`.
 
+## Testing
+
+Run the test suite with:
+
+```bash
+./test.sh
+```
+
+or for a single test/file: `./test.sh --filter=QuizFlowTest`.
+
+This wraps `php artisan test` with `-d opcache.enable_cli=0`. On this
+OSPanel/Windows dev setup, PHP CLI's OPcache has been observed to keep
+serving an old compiled version of a test file even after the file on
+disk was fixed, producing a false failure (e.g. a `Class ... not found`
+error for a class that was renamed long ago). Disabling OPcache for the
+single run removes that false signal without touching the site's
+`php.ini`. If `php` isn't on your `PATH`, set `PHP_BIN=/path/to/php.exe`
+before calling the script.
+
 ## Demo Scenario
 
 After running the setup instructions, you can test the "Happy Path" for the course progress functionality:
